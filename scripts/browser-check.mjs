@@ -662,9 +662,11 @@ async function main() {
   });
   await cdp.send('Emulation.setEmulatedMedia', { media: 'print' }, sid);
   await waitFor(`document.getElementById('drill-content').childElementCount === 0`, 'drill content cleared on close');
-  await assertCheck('a closed dialog prints nothing and the workbench prints', async () => {
+  await assertCheck('a closed dialog prints nothing and the readiness sheet prints', async () => {
     assert.equal(await evaluate(`getComputedStyle(document.getElementById('drill')).display`), 'none');
-    assert.notEqual(await evaluate(`getComputedStyle(document.querySelector('main')).display`), 'none');
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('main')).display`), 'none');
+    assert.notEqual(await evaluate(`getComputedStyle(document.getElementById('print-sheet')).display`), 'none');
+    assert.ok((await evaluate(`document.getElementById('print-sheet').childElementCount`)) > 0);
   });
   await cdp.send('Emulation.setEmulatedMedia', { media: '' }, sid);
   await sleep(150);
@@ -674,7 +676,7 @@ async function main() {
   check('desktop: no console errors or exceptions', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   // ============ Mobile pass: 390x844 ============
-  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: false }, sid);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sid);
   await navigate(origin);
   await waitFor(`document.querySelectorAll('#presets button').length === 3`, 'mobile render');
 
