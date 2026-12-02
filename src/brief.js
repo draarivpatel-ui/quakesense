@@ -93,6 +93,15 @@ export function tamperBrief(brief) {
   };
 }
 
+function activationState(m) {
+  if (m.mode === 'passive') return 'always_installed';
+  if (m.armedShare === 1) return 'armed';
+  if (m.marginS === null) {
+    return m.mode === 'hybrid' ? 'passive_share_only_no_alert' : 'not_armed_no_alert';
+  }
+  return m.mode === 'hybrid' ? 'passive_share_only_insufficient_lead' : 'not_armed_insufficient_lead';
+}
+
 export function briefToCSV(payload) {
   const rows = [
     ['record_type', 'key', 'value'],
@@ -112,8 +121,10 @@ export function briefToCSV(payload) {
     ['lab', 'blind_radius_km', payload.lab.blindRadiusKm],
     ...payload.sites.map(s => ['site', `${s.id} ${s.name} ${s.kind} lead_s`, s.leadS]),
     ...payload.lab.interventions.flatMap(m => [
+      [`intervention ${m.id}`, 'mode', m.mode],
+      [`intervention ${m.id}`, 'activation_state', activationState(m)],
       [`intervention ${m.id}`, 'armed_share', m.armedShare],
-      [`intervention ${m.id}`, 'margin_s', m.marginS ?? 'always'],
+      [`intervention ${m.id}`, 'margin_s', m.marginS],
       [`intervention ${m.id}`, 'damage_reduction_pct', m.damageReductionPct],
       [`intervention ${m.id}`, 'casualty_reduction_pct', m.casualtyReductionPct],
       [`intervention ${m.id}`, 'cost_usd', m.costUsd],

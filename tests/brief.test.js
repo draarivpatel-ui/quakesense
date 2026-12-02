@@ -105,6 +105,49 @@ test('brief Markdown carries the tables and no long dashes', () => {
   for (const m of INTERVENTIONS) assert.ok(md.includes(m.name), m.id);
 });
 
+test('no-alert brief CSV preserves intervention activation semantics', () => {
+  const noAlert = simulate(PRESETS[0], { triggerCount: 12 });
+  assert.equal(noAlert.alert, null);
+  const payload = buildBriefPayload(noAlert, { distanceKm: 30, soilId: 'D' });
+  const csv = briefToCSV(payload);
+  const row = (id, key) => csv.split('\r\n').find(line =>
+    line.startsWith(`"intervention ${id}","${key}",`));
+
+  assert.equal(row('gas-shutoff', 'mode'), '"intervention gas-shutoff","mode","eew"');
+  assert.equal(row('gas-shutoff', 'activation_state'),
+    '"intervention gas-shutoff","activation_state","not_armed_no_alert"');
+  assert.equal(row('gas-shutoff', 'margin_s'), '"intervention gas-shutoff","margin_s",');
+
+  assert.equal(row('elevator-park', 'activation_state'),
+    '"intervention elevator-park","activation_state","not_armed_no_alert"');
+  assert.equal(row('elevator-park', 'margin_s'), '"intervention elevator-park","margin_s",');
+
+  assert.equal(row('urm-bracing', 'mode'), '"intervention urm-bracing","mode","passive"');
+  assert.equal(row('urm-bracing', 'activation_state'),
+    '"intervention urm-bracing","activation_state","always_installed"');
+
+  assert.equal(row('community-package', 'mode'), '"intervention community-package","mode","hybrid"');
+  assert.equal(row('community-package', 'activation_state'),
+    '"intervention community-package","activation_state","passive_share_only_no_alert"');
+  assert.equal(row('community-package', 'margin_s'), '"intervention community-package","margin_s",');
+
+  assert.ok(!csv.includes('"margin_s","always"'), 'no-alert rows must not claim triggered measures are always active');
+  const md = briefToMarkdown(payload);
+  assert.match(md, /Automatic gas shutoff valve \| eew \| no alert/);
+  assert.match(md, /Unreinforced masonry bracing \| passive \| always installed/);
+});
+
+test('readiness brief documentation limits digest verification to the JSON export', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(readme, /JSON export carries an unkeyed SHA-256 tamper-detection digest/);
+  assert.match(readme, /CSV and Markdown are presentation exports/);
+  assert.match(html, /Brief JSON carries an unkeyed SHA-256 tamper-detection digest/);
+  assert.match(html, /CSV and Markdown are presentation exports/);
+  assert.doesNotMatch(readme, /JSON, CSV or Markdown\)[^.\n]*sealed/);
+});
+
 for (const s of ['a', 'hello world', '{"v":1,"p":"coastal"}', 'réplica', 'x'.repeat(997)]) {
   test(`base64url round trip ${JSON.stringify(s.slice(0, 16))}`, () => {
     const token = b64urlEncode(s);
