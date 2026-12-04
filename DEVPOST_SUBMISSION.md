@@ -133,7 +133,7 @@ the same run produces the same bytes and the same digest.
 
 ## Accomplishments that we're proud of
 
-- 600 tests pass with 0 failures (Node 26.8.1, December 3, 2026), and 16 of 16 in-page
+- 605 tests pass with 0 failures (Node 26.8.1, December 4, 2026), and 16 of 16 in-page
   checks pass in the browser.
 - Three scenarios show three different failure shapes, not three skins on one demo.
 - The blind zone is computed from the S-wave footprint at the alert instant, not drawn by
@@ -185,7 +185,7 @@ These values are visible in the app without changing any setting, unless a step 
 | Distance lab at the default site | P 11.11 s, S 19.04 s, usable lead 4.30 s | Scroll to "Arrivals and shaking vs distance" |
 | Preparedness comparator at the default site | Gas shutoff valve armed with a 1.8 s margin, hospital elevator park not armed, 0.0% benefit | Scroll to "Preparedness comparator" |
 | Picker bench | At signal-to-noise 6, 14 of 16 picks with 104 ms mean error, at 8 and 12, 16 of 16 | Scroll to "Picker bench" |
-| Automated tests | 600 pass, 0 fail | Run `npm test` |
+| Automated tests | 605 pass, 0 fail | Run `npm test` |
 
 ## Honest scope
 

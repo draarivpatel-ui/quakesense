@@ -72,4 +72,4 @@ nice -n 15 npm run test:browser
 
 The browser check needs local Chrome, optionally specified with `CHROME_PATH`. It uses an isolated headless profile and a temporary loopback server. Screenshots are in `docs/`.
 
-Verified count: on Node 26.8.1, `npm test` ran 600 tests on December 3, 2026, and all 600 passed.
+Verified count: on Node 26.8.1, `npm test` ran 605 tests on December 4, 2026, and all 605 passed.
