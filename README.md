@@ -11,6 +11,11 @@ hold on", and that ShakeAlert Messages "can be used to trigger automated actions
 prevent injury or death, reduce immediate damage, and speed recovery from earthquakes"
 (USGS Circular 1561, 2025, <https://pubs.usgs.gov/publication/cir1561/full>).
 
+The first screen also carries a Run 30s Judge Demo control. It uses the active scenario and
+advances the real seismic, picker, alert and counterfactual engines through origin time,
+station confirmation, alert issuance, site shaking and the end of the modeled run, with
+every value recomputed live.
+
 **Live demo:** [https://aariv.xyz/quakesense/](https://aariv.xyz/quakesense/)
 
 **Devpost write-up:** [`DEVPOST_SUBMISSION.md`](DEVPOST_SUBMISSION.md)

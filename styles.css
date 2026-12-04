@@ -104,6 +104,27 @@ h1 {
 }
 .hook-lede .hook-chip { margin-left: 0.45rem; padding: 0.1rem 0.55rem; font-size: 0.72rem; vertical-align: middle; }
 
+.judge-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+}
+.judge-run { flex: 0 0 auto; align-self: flex-start; }
+.judge-proof {
+  flex: 1 1 34rem;
+  min-height: 3.4rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--control-line);
+  border-radius: 7px;
+  background: var(--card);
+}
+.judge-proof p { margin: 0; }
+.judge-proof-status { font-weight: 700; color: var(--ink); }
+.judge-proof-detail, .judge-proof-facts { font-size: 0.78rem; color: var(--muted); }
+.judge-proof-facts { margin: 0.25rem 0 0; padding-left: 1.1rem; }
+.judge-proof-facts li { margin-top: 0.12rem; }
+
 .exercise-note {
   margin: 0.35rem 0 0;
   max-width: 60ch;
@@ -619,6 +640,8 @@ dialog#drill::backdrop { background: rgba(22, 38, 38, 0.45); }
     padding: 0.8rem 0.9rem;
   }
   .hook-title { font-size: 1rem; }
+  .judge-strip { flex-direction: column; }
+  .judge-run { width: 100%; }
   main { padding: 0.8rem 0.9rem 1.5rem; }
   #map { height: 300px; }
   #traces { height: 280px; }

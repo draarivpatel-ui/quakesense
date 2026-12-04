@@ -36,6 +36,7 @@ const els = {
   printDrill: $('print-drill'), langEn: $('lang-en'), langEs: $('lang-es'),
   drillContent: $('drill-content'),
   contrastUrban: $('contrast-urban'),
+  judgeDemo: $('judge-demo'), judgeProof: $('judge-proof'),
 };
 
 const state = {
@@ -61,6 +62,8 @@ const state = {
   siteNow: new Map(),
   labDistance: 60,
   labSoil: 'B',
+  demoRunning: false,
+  demoRun: 0,
 };
 
 let raf = 0;
@@ -83,6 +86,127 @@ function setStatus(s) { setText(els.mapStatus, s); }
 const f1 = (v) => v.toFixed(1);
 const f2 = (v) => v.toFixed(2);
 const sec = (v) => `${f2(v)} s`;
+
+function renderJudgeProof(status, facts = []) {
+  els.judgeProof.replaceChildren(node('p', 'judge-proof-status', status));
+  if (!facts.length) return;
+  const list = node('ul', 'judge-proof-facts');
+  for (const fact of facts) list.append(node('li', null, fact));
+  els.judgeProof.append(list);
+}
+
+function siteLeadText(site) {
+  if (site.lead === null) return 'No alert';
+  if (site.lead === 0) return 'No lead';
+  return sec(site.lead);
+}
+
+function blindText(run) {
+  if (run.alert === null || !run.blind || run.blind.radius === null) {
+    return 'Blind zone: not applicable without an alert.';
+  }
+  if (run.blind.radius === 0) return 'No surface blind zone under the current model.';
+  return `Blind zone: ${f1(run.blind.radius)} km radius, ${f1(run.blind.area)} km² before the alert.`;
+}
+
+function judgeTimeFacts(label) {
+  const run = state.run;
+  const total = run.stations.length;
+  const trig = run.stations.filter((s) => s.detected !== null && s.detected <= state.time).length;
+  const facts = [
+    `${label}: simulation time ${sec(state.time)}, ${trig} of ${total} stations confirmed.`,
+    run.alert === null
+      ? `Alert verdict: no alert because the ${run.settings.triggerCount}-station quorum is never met.`
+      : state.time >= run.alert
+        ? `Alert verdict: issued at ${sec(run.alert)} in the model.`
+        : `Alert verdict: pending, modeled at ${sec(run.alert)} in ${f1(run.alert - state.time)} s.`,
+    blindText(run),
+  ];
+  for (const site of run.sites) {
+    facts.push(`${site.name}: S at ${site.s === null ? 'n/a' : sec(site.s)}, modeled lead ${siteLeadText(site)}.`);
+  }
+  return facts;
+}
+
+function buildJudgeDemoPlan() {
+  const run = state.run;
+  const detections = run.stations.map((s) => s.detected).filter(Number.isFinite);
+  const firstDetection = detections.length ? Math.min(...detections) : 5;
+  const sTimes = run.sites.map((s) => s.s).filter(Number.isFinite);
+  const firstS = sTimes.length ? Math.min(...sTimes) : 30;
+  const raw = [
+    { time: 0, title: 'Origin time' },
+    { time: firstDetection, title: 'First station confirmation' },
+    { time: run.alert ?? firstS, title: run.alert === null ? 'Missing alert check' : 'Modeled alert' },
+    { time: firstS, title: 'First site shaking' },
+    { time: T_MAX, title: 'End of modeled run' },
+  ];
+  const events = [];
+  for (const event of raw) {
+    const time = Math.max(0, Math.min(T_MAX, event.time));
+    if (events.some((item) => Math.abs(item.time - time) < 0.05)) continue;
+    events.push({ ...event, time });
+  }
+  events.sort((a, b) => a.time - b.time);
+  return { events };
+}
+
+function counterfactualProofFacts() {
+  const run = state.run;
+  const picks = run.stations.filter((s) => s.pick !== null);
+  const errors = run.stations.map((s) => s.pickErrorMs).filter(Number.isFinite);
+  const meanError = errors.length ? errors.reduce((sum, v) => sum + Math.abs(v), 0) / errors.length : null;
+  const facts = [
+    `Picker proof: ${picks.length} of ${run.stations.length} stations made P picks${meanError === null ? '' : `, mean absolute error ${Math.round(meanError)} ms`}.`,
+    `Geometry proof: azimuthal gap ${run.geometry.gap === null || run.geometry.gap === undefined ? 'unresolved' : f1(run.geometry.gap)} deg, GDOP ${run.geometry.gdop === null || run.geometry.gdop === undefined ? 'unresolved' : f1(run.geometry.gdop)}.`,
+  ];
+  try {
+    const settings = currentSettings();
+    const base = simulate(state.preset, { ...settings, denser: false, faster: false });
+    const denser = simulate(state.preset, { ...settings, denser: true, faster: false });
+    facts.push(base.alert !== null && denser.alert !== null
+      ? `Counterfactual proof: two nearer stations move the alert from ${sec(base.alert)} to ${sec(denser.alert)} and the blind zone from ${f1(base.blind.area)} to ${f1(denser.blind.area)} km².`
+      : 'Counterfactual proof: unavailable because at least one network produces no alert.');
+  } catch {
+    facts.push('Counterfactual proof: unavailable for the current settings.');
+  }
+  return facts;
+}
+
+function finalJudgeFacts() {
+  const run = state.run;
+  const warned = run.sites.filter((s) => s.lead !== null && s.lead > 0)
+    .sort((a, b) => b.lead - a.lead);
+  const missed = run.sites.filter((s) => s.lead === null || s.lead === 0);
+  const facts = [
+    warned.length
+      ? `Site verdict: ${warned[0].name} gets the longest modeled lead, ${sec(warned[0].lead)}.`
+      : 'Site verdict: no site gets usable modeled lead in this configuration.',
+    missed.length
+      ? `Missed-warning verdict: ${missed.map((s) => `${s.name} (${siteLeadText(s)})`).join(', ')}.`
+      : 'Missed-warning verdict: every named site gets usable modeled lead.',
+    run.alert === null
+      ? 'Network verdict: the quorum never issues an alert.'
+      : `Network verdict: alert at ${sec(run.alert)}; ${blindText(run)}`,
+  ];
+  const sol = solution();
+  facts.push(sol?.ok
+    ? `Location proof: (${f1(sol.source.x)}, ${f1(sol.source.y)}) km, depth ${f1(sol.source.z)} km, RMS ${Math.round(sol.rms * 1000)} ms.`
+    : `Location proof: unresolved at ${sec(state.time)}${sol?.reason ? `, ${sol.reason}` : ''}.`);
+  return facts;
+}
+
+function renderJudgeReady() {
+  if (state.demoRunning || !state.run) return;
+  const longest = state.run.sites.filter((s) => s.lead !== null && s.lead > 0)
+    .sort((a, b) => b.lead - a.lead)[0];
+  renderJudgeProof('Ready for the 30 second judge demo.', [
+    `${state.preset.name}: ${state.run.alert === null ? 'no modeled alert' : `alert at ${sec(state.run.alert)}`}; ${blindText(state.run)}`,
+    longest
+      ? `${longest.name} currently has the longest modeled lead, ${sec(longest.lead)}.`
+      : 'No named site currently has usable modeled lead.',
+  ]);
+}
 
 function currentSettings() {
   const p = state.preset;
@@ -133,6 +257,7 @@ function rebuild() {
   renderPrintSheet();
   lab?.render();
   updateDynamic();
+  renderJudgeReady();
   return true;
 }
 
@@ -861,7 +986,49 @@ function wireKeys() {
 
 // Wiring
 
+function scheduleJudgeStep(run, delay, fn) {
+  const step = () => {
+    if (run === state.demoRun) fn();
+  };
+  if (typeof setTimeout === 'function') setTimeout(step, delay);
+  else step();
+}
+
+function finishJudgeDemo(run) {
+  if (run !== state.demoRun) return;
+  state.demoRunning = false;
+  els.judgeDemo.disabled = false;
+  els.judgeDemo.textContent = 'Run 30s Judge Demo';
+}
+
+function runJudgeDemo() {
+  if (state.demoRunning || !state.run) return;
+  stopPlay();
+  state.demoRun += 1;
+  const run = state.demoRun;
+  state.demoRunning = true;
+  els.judgeDemo.disabled = true;
+  els.judgeDemo.textContent = 'Judge demo running';
+  const plan = buildJudgeDemoPlan();
+  plan.events.forEach((event, index) => {
+    scheduleJudgeStep(run, index * 5000, () => {
+      setTime(event.time);
+      renderJudgeProof(event.title, judgeTimeFacts(event.title));
+    });
+  });
+  scheduleJudgeStep(run, 25000, () => {
+    renderJudgeProof('Picker, geometry and counterfactual proof', counterfactualProofFacts());
+  });
+  scheduleJudgeStep(run, 30000, () => {
+    renderJudgeProof('Judge demo verdict', finalJudgeFacts());
+    finishJudgeDemo(run);
+    setStatus('Judge demo complete.');
+  });
+  setStatus('Judge demo started. The exercise timeline will advance for 30 seconds.');
+}
+
 function wire() {
+  els.judgeDemo.addEventListener('click', runJudgeDemo);
   els.play.addEventListener('click', togglePlay);
   els.resetTime.addEventListener('click', () => {
     stopPlay();

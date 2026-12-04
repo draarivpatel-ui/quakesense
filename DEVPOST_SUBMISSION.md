@@ -44,7 +44,11 @@ earthquakes, or send alerts, and it is not a replacement for USGS ShakeAlert or 
 emergency plan.
 
 The question is printed at the top of the workbench. Why does a warning reach one town
-seconds before the shaking and miss the next?
+seconds before the shaking and miss the next? A Run 30s Judge Demo button sits beside it.
+In half a minute the button scrubs the active scenario through origin time, station
+confirmation, alert issuance, site shaking and the end of the modeled run, then fills a
+live proof card with values recomputed by the seismic, picker, alert and counterfactual
+engines.
 
 The app has three scenarios.
 
