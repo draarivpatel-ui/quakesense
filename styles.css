@@ -402,11 +402,12 @@ main {
 
 .net-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin-top: 0.7rem;
 }
 .net-controls, .net-controls fieldset {
+  min-width: 0;
   margin: 0;
   border: 0;
   padding: 0;
@@ -609,7 +610,7 @@ dialog#drill::backdrop { background: rgba(22, 38, 38, 0.45); }
 /* Responsive */
 
 @media (max-width: 940px) {
-  .board, .details, .net-grid, .lab-grid { grid-template-columns: 1fr; }
+  .board, .details, .net-grid, .lab-grid { grid-template-columns: minmax(0, 1fr); }
   .selftest-list { columns: 1; }
   #map { height: 340px; }
   #traces { height: 300px; }
@@ -641,6 +642,7 @@ dialog#drill::backdrop { background: rgba(22, 38, 38, 0.45); }
   }
   .hook-title { font-size: 1rem; }
   .judge-strip { flex-direction: column; }
+  .judge-proof { flex-basis: auto; }
   .judge-run { width: 100%; }
   main { padding: 0.8rem 0.9rem 1.5rem; }
   #map { height: 300px; }

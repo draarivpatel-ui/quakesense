@@ -25,8 +25,16 @@ test('document CSP starts closed, bans network connections and inline scripts, a
   assert.ok(policy);
   for (const directive of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'none'",
     "base-uri 'none'", "object-src 'none'", "form-action 'none'"]) assert.ok(policy.includes(directive));
-  assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval/);
+  assert.doesNotMatch(policy, /frame-ancestors|unsafe-inline|unsafe-eval/i);
   assert.doesNotMatch(html, /\s+on[a-z]+\s*=|javascript:/i);
+});
+
+test('favicon is an embedded copy of the local SVG and needs no asset request', async () => {
+  const icon = html.match(/<link\b[^>]*\brel="icon"[^>]*>/i)?.[0] ?? '';
+  const href = icon.match(/\bhref="([^"]+)"/)?.[1] ?? '';
+  const prefix = 'data:image/svg+xml,';
+  assert.ok(href.startsWith(prefix));
+  assert.equal(decodeURIComponent(href.slice(prefix.length)), (await read('favicon.svg')).trim());
 });
 
 test('DOM rendering does not treat dynamic text as markup', () => {

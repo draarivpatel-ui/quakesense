@@ -16,6 +16,30 @@ test('the title keeps the header to itself and the problem statement opens the w
   assert.match(css, /\.app-head h1 \{ margin-right: auto; \}/);
 });
 
+test('judge demo uses an explicit button and polite proof region', () => {
+  const button = html.match(/<button\b[^>]*\bid="judge-demo"[^>]*>/)?.[0] ?? '';
+  const proof = html.match(/<div\b[^>]*\bid="judge-proof"[^>]*>/)?.[0] ?? '';
+  assert.match(button, /\btype="button"/);
+  assert.match(proof, /\brole="status"/);
+  assert.match(proof, /\baria-live="polite"/);
+});
+
+test('mobile proof card uses its content height rather than a desktop flex basis', () => {
+  const mobile = css.slice(css.indexOf('@media (max-width: 430px)'));
+  assert.match(mobile, /\.judge-strip\s*\{[^}]*flex-direction:\s*column/);
+  assert.match(mobile, /\.judge-proof\s*\{[^}]*flex-basis:\s*auto/);
+});
+
+test('grid tracks and nested controls shrink while wide tables stay scrollable', () => {
+  assert.match(css, /\.net-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  const mobile = css.slice(css.indexOf('@media (max-width: 940px)'), css.indexOf('@media (max-width: 449px)'));
+  assert.match(mobile, /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.net-controls fieldset\s*\{[^}]*min-width:\s*0/);
+  for (const selector of ['station-scroll', 'lab-scroll', 'chart-frame']) {
+    assert.match(css, new RegExp(`\\.${selector}\\s*\\{[^}]*overflow-x:\\s*auto`));
+  }
+});
+
 test('scenario and map mode buttons use high contrast control borders', () => {
   assert.match(css, /--control-line: #657260;/);
   assert.match(css, /\.mode-btn \{[^}]*border: 1px solid var\(--control-line\)/);

@@ -739,6 +739,30 @@ async function main() {
     assert.ok(await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`));
   });
 
+  for (const width of [320, 390]) {
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true }, sid);
+    for (const preset of ['coastal', 'urban', 'rural']) {
+      await click(`#presets button[data-preset="${preset}"]`);
+      await assertCheck(`${width}px: ${preset} fits without page overflow or a stretched proof card`, async () => {
+        assert.equal(await evaluate('document.documentElement.clientWidth'), width);
+        assert.ok(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'));
+        assert.equal(await evaluate("getComputedStyle(document.getElementById('judge-proof')).flexBasis"), 'auto');
+        assert.ok(await evaluate("document.getElementById('judge-proof').getBoundingClientRect().height < 300"));
+      });
+    }
+  }
+  await click('#judge-demo');
+  await assertCheck('judge demo disables its button and announces live progress', async () => {
+    assert.equal(await evaluate(`${sel('judge-demo')}.disabled`), true);
+    assert.equal(await evaluate(`${sel('judge-proof')}.getAttribute('aria-live')`), 'polite');
+  });
+  await waitFor(`${sel('judge-demo')}.disabled === false`, 'judge demo completion', 35000);
+  await assertCheck('judge demo finishes with a live verdict without mobile overflow', async () => {
+    assert.match(await evaluate(text('judge-proof')), /Judge demo verdict/);
+    assert.match(await evaluate(text('judge-proof')), /Network verdict/);
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'));
+  });
+
   const badMobile = requests.filter(u => u && !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('devtools:'));
   check('mobile: no cross-origin requests', badMobile.length === 0, badMobile.slice(0, 3).join(', '));
   check('mobile: no console errors or exceptions', errors.length === 0, errors.slice(0, 3).join(' | '));
