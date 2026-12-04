@@ -391,7 +391,9 @@ async function main() {
     assert.equal(await evaluate(`${sel('faster')}.checked`), false);
   });
   await assertCheck('Juniper School reads No lead', async () => {
-    assert.ok(await evaluate(`[...document.querySelectorAll('.site-card')].find(c => c.textContent.includes('Juniper'))?.textContent.includes('No lead')`));
+    const card = await evaluate(`[...document.querySelectorAll('.site-card')].find(c => c.textContent.includes('Juniper'))?.textContent`);
+    assert.ok(card.includes('No lead'));
+    assert.match(card, /S wave arrives 7\.4 s before the alert is issued\. The site is inside the blind zone\./);
   });
 
   await click('#presets button[data-preset="rural"]');

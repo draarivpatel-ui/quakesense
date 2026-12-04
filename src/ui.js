@@ -250,7 +250,7 @@ function renderSites() {
     card.append(rows);
     if (s.signed !== null && s.signed < 0) {
       card.append(node('p', 'blind-line',
-        `S wave arrives ${f1(-s.signed)} s before the alert can: inside the blind zone.`));
+        `S wave arrives ${f1(-s.signed)} s before the alert is issued. The site is inside the blind zone.`));
     }
     els.sites.append(card);
   }
