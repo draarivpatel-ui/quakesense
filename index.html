@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explore simulated earthquake waves, station detection and school drill lead time in an offline physics workbench.">
+<meta name="description" content="Why does an earthquake warning reach one town seconds before the shaking and miss the next? An offline workbench with synthetic earthquakes, stations and alerts.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
-<title>QuakeSense</title>
+<title>QuakeSense: why a warning reaches one town and misses the next</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
 <script type="module" src="./src/ui.js"></script>
@@ -20,6 +20,13 @@
   </button>
 </header>
 <main id="main">
+  <section class="hook" aria-labelledby="hook-title">
+    <h2 class="hook-title" id="hook-title">Why does a warning reach one town seconds before the shaking and miss the next?</h2>
+    <p class="hook-lede">
+      A few seconds of warning can be used to trigger automated actions that can prevent injury or death (USGS Circular 1561).
+      <button type="button" id="contrast-urban" class="mode-btn hook-chip">See a school with no warning</button>
+    </p>
+  </section>
   <nav aria-label="Earthquake scenario" id="presets"></nav>
   <div class="board">
     <section class="panel map-panel" aria-labelledby="map-title">

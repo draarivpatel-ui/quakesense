@@ -21,6 +21,12 @@ exports the run or prints a bilingual drill card.
 ## Behavior contract
 
 - Starts on the coastal preset, paused at an authored 16.5 s snapshot.
+- The first block of the workbench, above the scenario row, states the question
+  and one sourced statement; its contrast chip loads the urban preset in one
+  click.
+- With both counterfactual toggles off, the comparison line shows a read-only
+  before-and-after for two nearer stations, simulated from the current
+  settings; a toggle being on replaces it with the real comparison.
 - Selecting a preset resets time, edits, toggles and station selection.
 - Playback is learner-triggered only; it pauses at 45 s and wraps to 0.
 - `null` vs `0` is meaningful everywhere: `null` lead is "No alert", `0` is

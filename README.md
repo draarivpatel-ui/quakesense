@@ -2,7 +2,18 @@
 
 QuakeSense is a classroom workbench for exploring why earthquake warnings can reach some places ahead of strong shaking but not others. All earthquakes, stations, sites, and traces are synthetic. It does not connect to a sensor feed, predict earthquakes, or send alerts. It is not a replacement for USGS ShakeAlert or school emergency procedures.
 
+The question on the page is this: why does a warning reach one town seconds before the
+shaking and miss the next? Once issued, an alert outruns the shaking, so what differs from
+place to place is how far the waves still have to travel and how close the nearest sensors
+sit. The stakes are real. The U.S. Geological Survey writes that a few seconds of warning
+"also may be sufficient for people to take protective actions, such as drop, cover, and
+hold on", and that ShakeAlert Messages "can be used to trigger automated actions that can
+prevent injury or death, reduce immediate damage, and speed recovery from earthquakes"
+(USGS Circular 1561, 2025, <https://pubs.usgs.gov/publication/cir1561/full>).
+
 **Live demo:** [https://aariv.xyz/quakesense/](https://aariv.xyz/quakesense/)
+
+**Devpost write-up:** [`DEVPOST_SUBMISSION.md`](DEVPOST_SUBMISSION.md)
 
 ## Run locally
 
@@ -55,3 +66,5 @@ nice -n 15 npm run test:browser
 ```
 
 The browser check needs local Chrome, optionally specified with `CHROME_PATH`. It uses an isolated headless profile and a temporary loopback server. Screenshots are in `docs/`.
+
+Verified count: on Node 26.8.1, `npm test` ran 600 tests on December 3, 2026, and all 600 passed.

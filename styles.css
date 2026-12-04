@@ -84,6 +84,26 @@ h1 {
 
 .app-head h1 { margin-right: auto; }
 
+/* Problem statement: the question, one sourced statement and a one-click contrast, set first
+   in the workbench so the title keeps the header to itself at every width. */
+.hook-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.hook-lede {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.hook-lede .hook-chip { margin-left: 0.45rem; padding: 0.1rem 0.55rem; font-size: 0.72rem; vertical-align: middle; }
+
 .exercise-note {
   margin: 0.35rem 0 0;
   max-width: 60ch;
@@ -598,6 +618,7 @@ dialog#drill::backdrop { background: rgba(22, 38, 38, 0.45); }
     gap: 0.5rem 0.7rem;
     padding: 0.8rem 0.9rem;
   }
+  .hook-title { font-size: 1rem; }
   main { padding: 0.8rem 0.9rem 1.5rem; }
   #map { height: 300px; }
   #traces { height: 280px; }

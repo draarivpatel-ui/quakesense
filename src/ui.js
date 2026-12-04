@@ -35,6 +35,7 @@ const els = {
   drill: $('drill'), openDrill: $('open-drill'), closeDrill: $('close-drill'),
   printDrill: $('print-drill'), langEn: $('lang-en'), langEs: $('lang-es'),
   drillContent: $('drill-content'),
+  contrastUrban: $('contrast-urban'),
 };
 
 const state = {
@@ -319,11 +320,42 @@ function renderNetwork() {
     `Illustrative MMI VI reach: ${mmi6 === null ? 'inside source depth only' : `${f1(mmi6)} km`}.`);
 }
 
+// A read-only before-and-after for the two-nearer-stations counterfactual,
+// simulated from the current settings, so the page shows a comparison before
+// either toggle is touched. It changes no state.
+function denserPreview() {
+  const p = state.preset;
+  const planned = p.stations.length + state.manual.length + (p.additions?.length ?? 0);
+  if (!state.run || state.run.alert === null || planned > MAX_STATIONS) return null;
+  try {
+    const denser = simulate(p, { ...currentSettings(), denser: true, faster: false });
+    if (denser.alert === null || denser.blind.area === null) return null;
+    return { base: state.run, denser };
+  } catch {
+    return null;
+  }
+}
+
 function renderDelta() {
   els.delta.replaceChildren();
   if (!state.denser && !state.faster) {
-    els.delta.append(node('p', null,
-      'Baseline network shown. Enable a counterfactual to compare warning performance.'));
+    const preview = denserPreview();
+    if (!preview) {
+      els.delta.append(node('p', null,
+        'Baseline network shown. Enable a counterfactual to compare warning performance.'));
+      return;
+    }
+    const line = node('p', null,
+      'Baseline network shown. With two nearer stations the alert would come at ');
+    line.append(node('span', 'val', sec(preview.denser.alert)));
+    line.append(node('span', null, ' instead of '));
+    line.append(node('span', 'val', sec(preview.base.alert)));
+    line.append(node('span', null, ', and the blind zone would cover '));
+    line.append(node('span', 'val', `${f1(preview.denser.blind.area)} km\u00B2`));
+    line.append(node('span', null, ' instead of '));
+    line.append(node('span', 'val', `${f1(preview.base.blind.area)} km\u00B2`));
+    line.append(node('span', null, '. Tick "Add two nearer stations" to apply it.'));
+    els.delta.append(line);
     return;
   }
   const cmp = compareRuns(state.baseline, state.run);
@@ -653,6 +685,7 @@ function selectPreset(id) {
   state.manual = [];
   state.manualSeq = 0;
   state.selectedStationId = null;
+  els.contrastUrban.hidden = p.id === 'urban';
   for (const btn of els.presets.querySelectorAll('button')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.preset === p.id));
   }
@@ -844,6 +877,12 @@ function wire() {
   els.inspectMap.addEventListener('click', () => setMode('inspect'));
   els.epicenterMode.addEventListener('click', () => setMode('epicenter'));
   els.stationMode.addEventListener('click', () => setMode('station'));
+  els.contrastUrban.addEventListener('click', () => {
+    selectPreset('urban');
+    // Bring the site leads into view only when the contrast is off screen.
+    const box = els.sites.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight) els.sites.scrollIntoView({ block: 'center' });
+  });
   els.denser.addEventListener('change', () => {
     if (els.denser.checked &&
         state.preset.stations.length + state.manual.length + (state.preset.additions?.length ?? 0) > MAX_STATIONS) {

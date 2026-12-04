@@ -8,4 +8,4 @@ Each station draws three component seismograms with the STA over LTA pick laid a
 
 The whole network is editable below. A layered crust model refracts first arrivals differently than the uniform one, the coordinate form moves the epicenter or adds a station, and the stations table lists every pick, detection, and timing error. Exports capture the run as GeoJSON, CSV, or an audit JSON with a SHA-256 checksum, and the drill card prints in English or Spanish.
 
-Three hundred forty-nine tests pass across the travel-time models, the picker, the inversion, and the exports. QuakeSense shows why a warning can reach one town ahead of shaking and not the next.
+Six hundred tests pass across the travel-time models, the picker, the inversion, the exports, the distance lab, and the preparedness comparator. QuakeSense shows why a warning can reach one town ahead of shaking and not the next.

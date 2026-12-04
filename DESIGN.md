@@ -41,10 +41,15 @@ are rgba tints of `--paper` (grid 10%, faint 5.5%, text 66%, subtle 42%).
 
 ## Composition (1280 x 800 target)
 
-Compact header: title, synthetic-exercise chip, always-visible disclaimer,
-drill-card action. A three-button scenario row. Primary split: large map
-plus transport on the left, three site lead cards plus alert status and
-counterfactual toggles on the right. Stacked Z/N/E plus STA/LTA seismogram
+Compact header: title on the left and the drill-card action on the right, nothing
+else, so the title stands alone at every width. The problem statement is the
+first block of the workbench, above the scenario row: the question as an H2
+in the body sans, one sourced statement, and a one-click contrast chip that
+loads Urban Strike-Slip and hides itself while that scenario is active. A
+three-button scenario row. Primary split: large map plus transport on the
+left, three site lead cards plus alert status and counterfactual toggles on
+the right, with a read-only before-and-after for the two-nearer-stations
+counterfactual shown until a toggle is turned on. Stacked Z/N/E plus STA/LTA seismogram
 below, then a two-column details band (network/model diagnostics and picker
 bench), then the distance lab: an arrivals/attenuation SVG on the plotting
 bed beside the preparedness comparator, exports, and the readiness brief
